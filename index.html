@@ -1,0 +1,165 @@
+HTML
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StopBet Pro</title>
+    
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        button {
+            padding: 15px;
+            margin: 10px;
+            border: none;
+            border-radius: 10px;
+            background: #22c55e;
+            color: white;
+            font-size: 16px;
+            width: 80%;
+        }
+        
+        .red {
+            background: #ef4444;
+        }
+        
+        input {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            width: 80%;
+            margin: 10px;
+        }
+        
+        #bloqueioTela {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            color: white;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+    </style>
+    
+</head>
+
+<body>
+    
+    <h1>🚫 StopBet Pro</h1>
+    
+    <div class="card">
+        <h3>Status: <span id="status">Desativado</span></h3>
+        <button onclick="ativar()">Ativar Proteção</button>
+        <button class="red" onclick="desativar()">Desativar</button>
+    </div>
+    
+    <div class="card">
+        <h3>🔐 Criar Senha</h3>
+        <input type="password" id="senha" placeholder="Digite sua senha">
+        <button onclick="salvarSenha()">Salvar</button>
+    </div>
+    
+    <div class="card">
+        <h3>🌐 Testar Acesso</h3>
+        <input type="text" id="site" placeholder="Ex: bet365.com">
+        <button onclick="acessar()">Entrar</button>
+    </div>
+    
+    <div class="card">
+        <h3>📊 Progresso</h3>
+        <p>Dias sem apostar: <span id="dias">0</span></p>
+    </div>
+    
+    <!-- TELA BLOQUEADA -->
+    <div id="bloqueioTela">
+        <h1>🚫 BLOQUEADO</h1>
+        <p>Você decidiu parar. Continua firme.</p>
+        <button onclick="fecharBloqueio()">Voltar</button>
+    </div>
+    
+    <script>
+        let ativo = false;
+        let inicio = localStorage.getItem("inicio");
+        
+        let sitesBloqueados = [
+            "bet365.com", "blaze.com", "betano.com", "pixbet.com", "1xbet.com"
+        ];
+        
+        function ativar() {
+            ativo = true;
+            document.getElementById("status").innerText = "Ativado";
+            if (!inicio) {
+                localStorage.setItem("inicio", Date.now());
+            }
+        }
+        
+        function desativar() {
+            let senha = prompt("Digite a senha:");
+            if (senha === localStorage.getItem("senha")) {
+                ativo = false;
+                document.getElementById("status").innerText = "Desativado";
+            } else {
+                alert("Senha incorreta!");
+            }
+        }
+        
+        function salvarSenha() {
+            let senha = document.getElementById("senha").value;
+            localStorage.setItem("senha", senha);
+            alert("Senha salva!");
+        }
+        
+        function acessar() {
+            let site = document.getElementById("site").value;
+            
+            if (ativo) {
+                for (let s of sitesBloqueados) {
+                    if (site.includes(s)) {
+                        document.getElementById("bloqueioTela").style.display = "flex";
+                        return;
+                    }
+                }
+            }
+            
+            window.open("https://" + site, "_blank");
+        }
+        
+        function fecharBloqueio() {
+            document.getElementById("bloqueioTela").style.display = "none";
+        }
+        
+        function atualizarDias() {
+            let inicio = localStorage.getItem("inicio");
+            if (inicio) {
+                let dias = Math.floor((Date.now() - inicio) / (1000 * 60 * 60 * 24));
+                document.getElementById("dias").innerText = dias;
+            }
+        }
+        
+        setInterval(atualizarDias, 1000);
+    </script>
+    
+</body>
+
+</html>
